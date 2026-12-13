@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0c0c0e" />
-  <meta name="description" content="音楽・動画・Web・音声メモを1つの窓口から記録してObsidian用Google Driveへ保存する個人用ハブ" />
+  <meta name="description" content="音楽・動画・Web・音声メモ・書籍の記録と全国47都道府県の図書館蔵書検索を1つの窓口で行う個人用ハブ" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Capture Hub — 記録インボックス</title>
+  <title>Capture Hub — 記録 & 図書館検索</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -32,8 +32,8 @@
           id="open-settings-btn"
           type="button"
           class="icon-btn"
-          aria-label="接続設定を開く"
-          title="接続設定"
+          aria-label="設定を開く"
+          title="設定"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
@@ -43,7 +43,32 @@
       </div>
     </header>
 
-    <main class="capture-main">
+    <!-- 2-Tab Navigation -->
+    <nav class="tab-bar" role="tablist" aria-label="機能切り替え">
+      <button
+        id="tab-capture"
+        type="button"
+        class="tab-btn active"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-capture"
+      >
+        記録を送る
+      </button>
+      <button
+        id="tab-library"
+        type="button"
+        class="tab-btn"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-library"
+      >
+        図書館で検索
+      </button>
+    </nav>
+
+    <!-- Tab 1: Capture Inbox -->
+    <main id="panel-capture" class="capture-main" role="tabpanel" aria-labelledby="tab-capture">
       <!-- Offline / Retry Queue Banner (hidden unless items are queued) -->
       <section id="queue-banner" class="queue-banner hidden" aria-live="polite">
         <span id="queue-count-text" class="queue-text">未送信の記録が 0 件あります</span>
@@ -64,6 +89,11 @@
         </div>
         <p id="preview-title" class="preview-title"></p>
         <p id="preview-url" class="preview-url"></p>
+        <div id="share-book-actions" class="share-book-actions hidden">
+          <button id="search-shared-book-btn" type="button" class="share-book-btn">
+            この本を図書館で検索 →
+          </button>
+        </div>
       </section>
 
       <!-- Manual URL & Timestamp Editor (collapsible when opened directly) -->
@@ -80,7 +110,7 @@
 
         <div id="url-editor-panel" class="url-editor-panel hidden">
           <div class="field-group">
-            <label for="url-input" class="field-label">URL（Apple Music / YouTube / Web）</label>
+            <label for="url-input" class="field-label">URL（Apple Music / YouTube / Web / 書籍）</label>
             <input
               id="url-input"
               type="url"
@@ -97,7 +127,7 @@
                 id="title-input"
                 type="text"
                 class="text-input"
-                placeholder="曲名や動画タイトル"
+                placeholder="曲名や動画タイトル、書名"
                 autocomplete="off"
               />
             </div>
@@ -159,17 +189,72 @@
         </div>
       </section>
     </main>
+
+    <!-- Tab 2: 47-Prefecture Library Search -->
+    <section id="panel-library" class="library-main hidden" role="tabpanel" aria-labelledby="tab-library">
+      <div class="lib-targets-bar">
+        <div class="lib-targets-info">
+          <span class="lib-targets-label">検索対象</span>
+          <span id="lib-targets-summary" class="lib-targets-summary">未設定（設定から追加してください）</span>
+        </div>
+        <button id="lib-open-settings-btn" type="button" class="inline-ghost-btn compact-btn">自治体設定</button>
+      </div>
+
+      <!-- Empty Setup Callout -->
+      <div id="lib-setup-callout" class="lib-setup-callout hidden">
+        <p class="lib-callout-title">図書館検索を使うには初期設定が必要です</p>
+        <p class="lib-callout-desc">
+          1. GASのスクリプトプロパティに <code>CALIL_APP_KEY</code> を設定<br />
+          2. 歯車アイコン（設定）から都道府県を選んで図書館を追加
+        </p>
+        <button id="lib-goto-settings-btn" type="button" class="secondary-btn compact-btn">
+          図書館を設定する
+        </button>
+      </div>
+
+      <!-- Library Search Form -->
+      <form id="lib-search-form" class="lib-search-form" novalidate>
+        <div class="lib-search-row">
+          <input
+            id="lib-search-input"
+            type="search"
+            class="text-input"
+            placeholder="書名・著者・ISBN・Amazon URL を入力…"
+            autocomplete="off"
+          />
+          <button id="lib-search-btn" type="submit" class="primary-btn lib-search-submit">検索</button>
+        </div>
+        <div id="lib-hint-row" class="lib-hint-row">
+          書名 / 著者 / ISBN-13 / Amazon商品ページの共有URL に対応
+        </div>
+      </form>
+
+      <!-- Recent Searches Strip -->
+      <div id="lib-recent-wrap" class="lib-recent-wrap hidden">
+        <span class="lib-recent-label">最近の検索</span>
+        <div id="lib-recent-chips" class="lib-recent-chips"></div>
+      </div>
+
+      <!-- Search Status Feedback -->
+      <div id="lib-status" class="lib-status hidden" role="status" aria-live="polite"></div>
+
+      <!-- Book Candidates -->
+      <div id="lib-candidates" class="lib-candidates hidden"></div>
+
+      <!-- Library Results & Reading Memo Save -->
+      <div id="lib-results" class="lib-results"></div>
+    </section>
   </div>
 
   <!-- Settings Modal -->
   <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-    <div class="modal-sheet">
+    <div id="modal-sheet" class="modal-sheet">
       <div class="modal-head">
-        <h2 id="settings-title" class="modal-title">接続設定</h2>
+        <h2 id="settings-title" class="modal-title">設定</h2>
         <button id="close-settings-btn" type="button" class="clear-btn" aria-label="設定を閉じる">×</button>
       </div>
       <p class="modal-desc">
-        デプロイした Google Apps Script の WebアプリURLと認証トークンを入力してください（端末の localStorage にのみ保存されます）。
+        デプロイした Google Apps Script の WebアプリURLと認証トークンを入力してください（設定はこの端末の localStorage にのみ保存されます）。
       </p>
 
       <form id="settings-form" class="settings-form" novalidate>
@@ -212,6 +297,48 @@
           <button id="save-settings-btn" type="submit" class="primary-btn compact">保存する</button>
         </div>
       </form>
+
+      <hr class="modal-divider" />
+
+      <section id="settings-library-section" class="lib-settings-section" aria-labelledby="lib-settings-title">
+        <h3 id="lib-settings-title" class="settings-section-title">図書館検索設定（47都道府県カスタム）</h3>
+        <p class="modal-desc">
+          都道府県を選んで図書館一覧を読み込み、よく使う自治体・館にチェックを入れてください（GAS側に <code>CALIL_APP_KEY</code> の設定が必要です）。
+        </p>
+
+        <div class="selected-libs-box">
+          <div class="selected-libs-header">
+            <span class="field-label">登録済み図書館（<span id="pwa-selected-count">0</span>件）</span>
+            <button id="pwa-clear-libs-btn" type="button" class="text-action-btn small hidden">すべて解除</button>
+          </div>
+          <div id="pwa-selected-libs" class="selected-libs-chips"></div>
+        </div>
+
+        <div class="field-group">
+          <label for="pwa-pref-select" class="field-label">都道府県から読み込む</label>
+          <div class="pref-load-row">
+            <select id="pwa-pref-select" class="text-input select-input"></select>
+            <button id="pwa-load-pref-btn" type="button" class="secondary-btn compact-btn">一覧を読み込む</button>
+          </div>
+        </div>
+
+        <div class="lib-filter-row">
+          <input
+            id="pwa-lib-filter"
+            type="search"
+            class="text-input compact-input"
+            placeholder="市区町村・図書館名で絞り込み…"
+            autocomplete="off"
+          />
+          <label class="checkbox-inline">
+            <input id="pwa-include-special-checkbox" type="checkbox" />
+            <span>大学・専門図書館も表示</span>
+          </label>
+        </div>
+
+        <p id="pwa-lib-list-feedback" class="settings-feedback hidden" role="status"></p>
+        <div id="pwa-lib-list" class="pwa-lib-list"></div>
+      </section>
     </div>
   </div>
 

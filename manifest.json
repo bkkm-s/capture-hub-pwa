@@ -1,7 +1,7 @@
 {
   "name": "Capture Hub",
   "short_name": "Capture Hub",
-  "description": "音楽・動画・Web・音声メモを1つの窓口からAI整形してGoogle Drive (Obsidian) に記録する個人用ハブ",
+  "description": "音楽・動画・Web・音声メモ・書籍の記録と全国47都道府県の図書館蔵書検索を1つの窓口で行う個人用ハブ",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
